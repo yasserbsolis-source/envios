@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARBERPRONIC - Etiquetas de Envío</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Courier+Prime&display=swap');
+        
+        body {
+            /* 1. COLOR DE BASE (El color que se ve detrás de todo) */
+            background-color: #0f172a; /* <-- Cambia este código hexadecimal */
+            
+            /* 2. EL PATRÓN DE PUNTOS (Radial gradient) */
+            background-image: radial-gradient(#1e293b 2px, transparent 2px); 
+            background-size: 32px 32px;
+        }
+
+        .bg-overlay {
+            /* 3. EL DEGRADADO SUPERIOR (Lo que da el efecto de profundidad) */
+            /* Puedes cambiar los colores rgba (red, green, blue, alpha/transparencia) */
+            background: linear-gradient(
+                135deg, 
+                rgba(15, 23, 42, 0.9) 0%,   /* Color inicial */
+                rgba(30, 41, 59, 0.7) 100%  /* Color final */
+            );
+        }
+
+        /* 4. COLOR DE LOS ICONOS DE FONDO (Navajas, tijeras) */
+        .barber-icon-bg {
+            color: #ffffff; /* Cambia a #d4af37 si los quieres dorados */
+            opacity: 0.05;  /* Sube este número (0.1 a 1.0) para que se vean más claros */
+        }
+
+        /* 5. COLOR DORADO PRINCIPAL (Botones y acentos) */
+        .section-badge, .bg-yellow-500 {
+            background-color: #d4af37; /* Este es el dorado clásico de barbería */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 bg-white p-6 rounded-2xl shadow-sm">
+            <div>
+                <h1 class="text-2xl font-black text-gray-900 tracking-tight">BARBERPRONIC BARBER SUPPLY</h1>
+                <p class="text-sm text-blue-600 font-bold uppercase tracking-widest">Gestión de Envíos</p>
+            </div>
+            
+            <div class="flex flex-col items-end gap-2">
+                <div id="connectionStatus" class="flex items-center gap-2 text-sm font-medium text-red-500">
+                    <span class="status-dot bg-red-500"></span>
+                    Desconectado
+                </div>
+                <button id="btnConnect" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition-all shadow-md active:scale-95 font-semibold text-sm">
+                    Seleccionar Impresora
+                </button>
+            </div>
+        </header>
+
+        <!-- Alerta de compatibilidad -->
+        <div id="compatAlert" class="hidden mb-6 p-4 bg-amber-50 border-l-4 border-amber-400 text-amber-800 rounded-lg">
+            <p class="font-bold">Aviso de Compatibilidad:</p>
+            <p class="text-sm">Web Bluetooth no está disponible. Asegúrate de usar Chrome, Edge o Opera y que el sitio cargue vía HTTPS.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <!-- Formulario de Datos -->
+            <div class="space-y-6">
+                <!-- SECCIÓN ENVÍA -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-gray-800">
+                    <span class="section-title">DATOS DE QUIEN ENVÍA</span>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nombre / Empresa:</label>
+                            <input type="text" id="senderName" class="w-full p-2.5 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Teléfono:</label>
+                                <input type="text" id="senderPhone" placeholder="Número de contacto" class="w-full p-2.5 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Ciudad/Dpto:</label>
+                                <input type="text" id="senderCity" placeholder="Origen" class="w-full p-2.5 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN RECIBE -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-blue-600">
+                    <span class="section-title">DATOS DE QUIEN RECIBE</span>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nombre del Cliente:</label>
+                            <input type="text" id="receiverName" placeholder="Nombre completo" class="w-full p-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Dirección de Entrega:</label>
+                            <textarea id="receiverAddress" rows="2" placeholder="Dirección exacta" class="w-full p-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Teléfono:</label>
+                                <input type="text" id="receiverPhone" placeholder="Celular" class="w-full p-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Municipio / Depto:</label>
+                                <input type="text" id="receiverCity" placeholder="Destino" class="w-full p-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t">
+                        <button id="btnPrint" disabled class="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            IMPRIMIR ETIQUETA
+                        </button>
+                        <p id="printMsg" class="text-center text-xs text-gray-400 mt-3 italic font-medium">Conecta una impresora térmica para habilitar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Previsualización -->
+            <div class="flex flex-col items-center sticky top-8">
+                <h2 class="text-sm font-bold text-gray-500 uppercase mb-4 tracking-widest">Vista Previa 58mm</h2>
+                <div id="receiptPreview" class="receipt-preview">
+                    <div class="text-center">
+                        <div class="font-bold text-lg leading-tight">BARBERPRONIC BARBER SUPPLY</div>
+                        <div class="text-[8px] uppercase tracking-tighter"></div>
+                        <div class="receipt-line"></div>
+                        <div class="font-bold text-[11px] mb-2">ETIQUETA DE ENVIO</div>
+                    </div>
+                    
+                    <div class="space-y-1 mb-3">
+                        <div class="font-bold border-b border-black text-[9px]">DE:</div>
+                        <div id="pSenderName" class="font-bold">BARBERPRONIC</div>
+                        <div id="pSenderPhone">Tel: -</div>
+                        <div id="pSenderCity">-</div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="font-bold border-b border-black text-[9px]">PARA:</div>
+                        <div id="pReceiverName" class="font-bold text-sm uppercase">CLIENTE</div>
+                        <div id="pReceiverAddress" class="break-words">DIRECCION DE ENTREGA...</div>
+                        <div class="flex justify-between">
+                            <span id="pReceiverPhone">TEL: -</span>
+                        </div>
+                        <div id="pReceiverCity" class="font-bold underline uppercase">-</div>
+                    </div>
+
+                    <div class="receipt-line"></div>
+
+                    <div class="text-center text-[9px] mt-4">
+                        <div class="font-bold">¡GRACIAS POR TU COMPRA!</div>
+                        <div class="mt-1">DIOS TE BENDIGA</div>
+                        <div class="text-[7px] mt-2 opacity-70">Generado el <span id="pDate">--/--/--</span></div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex gap-4">
+                    <button id="btnClear" class="text-xs font-bold text-gray-500 hover:text-red-500 transition-colors">LIMPIAR DATOS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-2xl opacity-0 transition-opacity pointer-events-none text-sm font-bold"></div>
+
+    <script>
+        // Verificación de disponibilidad de Web Bluetooth al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!navigator.bluetooth) {
+                document.getElementById('compatAlert').classList.remove('hidden');
+                document.getElementById('btnConnect').disabled = true;
+                document.getElementById('btnConnect').classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        });
+
+        let printerCharacteristic = null;
+
+        const inputs = {
+            senderName: document.getElementById('senderName'),
+            senderPhone: document.getElementById('senderPhone'),
+            senderCity: document.getElementById('senderCity'),
+            receiverName: document.getElementById('receiverName'),
+            receiverAddress: document.getElementById('receiverAddress'),
+            receiverPhone: document.getElementById('receiverPhone'),
+            receiverCity: document.getElementById('receiverCity')
+        };
+
+        const previews = {
+            senderName: document.getElementById('pSenderName'),
+            senderPhone: document.getElementById('pSenderPhone'),
+            senderCity: document.getElementById('pSenderCity'),
+            receiverName: document.getElementById('pReceiverName'),
+            receiverAddress: document.getElementById('pReceiverAddress'),
+            receiverPhone: document.getElementById('pReceiverPhone'),
+            receiverCity: document.getElementById('pReceiverCity'),
+            date: document.getElementById('pDate')
+        };
+
+        const btnConnect = document.getElementById('btnConnect');
+        const btnPrint = document.getElementById('btnPrint');
+        const btnClear = document.getElementById('btnClear');
+        const toast = document.getElementById('toast');
+
+        function showToast(msg) {
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3000);
+        }
+
+        function updateUI() {
+            previews.senderName.innerText = inputs.senderName.value || 'BARBERPRONIC';
+            previews.senderPhone.innerText = 'TEL: ' + (inputs.senderPhone.value || '-');
+            previews.senderCity.innerText = (inputs.senderCity.value || '-').toUpperCase();
+            
+            previews.receiverName.innerText = inputs.receiverName.value || 'CLIENTE';
+            previews.receiverAddress.innerText = inputs.receiverAddress.value || 'DIRECCION DE ENTREGA...';
+            previews.receiverPhone.innerText = 'TEL: ' + (inputs.receiverPhone.value || '-');
+            previews.receiverCity.innerText = (inputs.receiverCity.value || '-').toUpperCase();
+            
+            const now = new Date();
+            previews.date.innerText = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', updateUI);
+        });
+
+        btnClear.onclick = () => {
+            inputs.receiverName.value = '';
+            inputs.receiverAddress.value = '';
+            inputs.receiverPhone.value = '';
+            inputs.receiverCity.value = '';
+            updateUI();
+            showToast("Formulario de receptor limpio");
+        };
+
+        btnConnect.onclick = async () => {
+            if (!navigator.bluetooth) {
+                showToast("Bluetooth no soportado en este navegador");
+                return;
+            }
+
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [
+                        { services: ['000018f0-0000-1000-8000-00805f9b34fb'] }, 
+                        { namePrefix: 'TP' },
+                        { namePrefix: 'MPT' },
+                        { namePrefix: 'Printer' },
+                        { namePrefix: 'BT' }
+                    ],
+                    optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
+                });
+
+                const server = await device.gatt.connect();
+                const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+                printerCharacteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+
+                document.getElementById('connectionStatus').innerHTML = `<span class="status-dot bg-green-500"></span> Conectado: ${device.name}`;
+                document.getElementById('connectionStatus').className = 'flex items-center gap-2 text-sm font-medium text-green-600';
+                btnPrint.disabled = false;
+                document.getElementById('printMsg').innerText = `Impresora ${device.name} lista`;
+                btnConnect.innerText = "Cambiar Impresora";
+                showToast("Impresora vinculada con éxito");
+            } catch (err) {
+                console.error(err);
+                showToast("Error de conexión o selección cancelada");
+            }
+        };
+
+        btnPrint.onclick = async () => {
+            if (!printerCharacteristic) return;
+
+            try {
+                const encoder = new TextEncoder();
+                const INIT = [0x1B, 0x40];
+                const ALIGN_CENTER = [0x1B, 0x61, 0x01];
+                const ALIGN_LEFT = [0x1B, 0x61, 0x00];
+                const BOLD_ON = [0x1B, 0x45, 0x01];
+                const BOLD_OFF = [0x1B, 0x45, 0x00];
+                const DOUBLE_HEIGHT_ON = [0x1B, 0x21, 0x10];
+                const RESET_FONT = [0x1B, 0x21, 0x00];
+                const FEED_3 = [0x0A, 0x0A, 0x0A];
+
+                let commands = new Uint8Array([
+                    ...INIT,
+                    ...ALIGN_CENTER,
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode("BARBERPRONIC BARBER SUPPLY\n"),
+                    ...BOLD_OFF,
+ 		    ...encoder.encode(" 💈✂️🧔\n"),
+                    ...encoder.encode("--------------------------------\n"),
+                    ...BOLD_ON,
+                    ...encoder.encode("ETIQUETA DE ENVIO\n"),
+                    ...BOLD_OFF,
+                    ...ALIGN_LEFT,
+                    ...BOLD_ON,
+                    ...encoder.encode("DE:\n"),
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode(`${inputs.senderName.value}\n`),
+                    ...encoder.encode(`Tel: ${inputs.senderPhone.value || '-'}\n`),
+                    ...encoder.encode(`${(inputs.senderCity.value || '-').toUpperCase()}\n`),
+                    ...encoder.encode("--------------------------------\n"),
+                    ...BOLD_ON,
+                    ...encoder.encode("PARA:\n"),
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode(`${(inputs.receiverName.value || '-').toUpperCase()}\n`),
+                    ...RESET_FONT,
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode("DIRECCION:\n"),
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode(`${inputs.receiverAddress.value || '-'}\n`),
+                    ...encoder.encode(`Tel: ${inputs.receiverPhone.value || '-'}\n`),
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode(`Destino: ${(inputs.receiverCity.value || '-').toUpperCase()}\n`),
+                    ...DOUBLE_HEIGHT_ON,
+                    ...encoder.encode("--------------------------------\n"),
+                    ...ALIGN_CENTER,
+                    ...BOLD_ON,
+                    ...encoder.encode("DIOS TE BENDIGA\n"),
+                    ...BOLD_OFF,
+                    ...encoder.encode("Encomienda a Jehova tus obras,y tus pensamientos seran afirmados.Proverbios 16:3\n"),
+                    ...encoder.encode(`Fecha: ${new Date().toLocaleDateString()}\n`),
+                    ...FEED_3
+                ]);
+
+                const chunkSize = 20;
+                for (let i = 0; i < commands.length; i += chunkSize) {
+                    await printerCharacteristic.writeValue(commands.slice(i, i + chunkSize));
+                }
+                showToast("¡Etiqueta enviada a la impresora!");
+            } catch (err) {
+                showToast("Error al imprimir: " + err.message);
+            }
+        };
+
+        updateUI();
+    </script>
+</body>
+</html>
